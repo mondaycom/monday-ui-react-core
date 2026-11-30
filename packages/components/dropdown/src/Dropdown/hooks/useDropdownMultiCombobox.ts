@@ -91,6 +91,7 @@ function useDropdownMultiCombobox<T extends BaseItemData<Record<string, unknown>
     itemToString: item => item?.label ?? "",
     itemToKey: item => (item?.value !== undefined ? String(item.value) : ""),
     isItemDisabled: item => Boolean(item.disabled),
+    selectedItem: null,
     isOpen: isMenuOpen,
     initialIsOpen: autoFocus,
     initialInputValue: inputValueProp ?? "",
@@ -126,7 +127,6 @@ function useDropdownMultiCombobox<T extends BaseItemData<Record<string, unknown>
       filterOptions("");
     },
     onStateChange: ({ type, isOpen: nextIsOpen }) => {
-      // With the search inside the menu, closing via Escape returns focus to the trigger.
       if (searchInMenu && nextIsOpen === false && type === useCombobox.stateChangeTypes.InputKeyDownEscape) {
         toggleButtonRef.current?.focus();
       }

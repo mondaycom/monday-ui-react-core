@@ -9,7 +9,10 @@
 .searchMenu {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+
+  .menuSearch {
+    margin-bottom: var(--space-8);
+  }
 
   &.closed .menuSearch {
     display: none;

@@ -30,7 +30,8 @@ const MenuList = <Item extends BaseItemData<Record<string, unknown>>>({ listboxP
     selectedItems,
     multi,
     isOpen,
-    boxMode
+    boxMode,
+    isKeyboardNavigation
   } = useDropdownContext<Item>();
 
   const currentSelection = selectedItems?.length > 0 ? selectedItems : selectedItem ? [selectedItem] : [];
@@ -46,6 +47,7 @@ const MenuList = <Item extends BaseItemData<Record<string, unknown>>>({ listboxP
       options={filteredOptions}
       selectedItems={currentSelection}
       highlightedIndex={highlightedIndex}
+      keyboardHighlight={isKeyboardNavigation}
       menuAriaLabel={menuAriaLabel}
       getMenuProps={enhancedGetMenuProps}
       getItemProps={getItemProps}

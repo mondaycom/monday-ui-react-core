@@ -34,17 +34,19 @@ const TriggerActions = () => {
     getLabelProps,
     "aria-label": ariaLabel,
     inputAriaLabel,
-    searchInMenu
+    searchInMenu,
+    focusTrigger
   } = useDropdownContext<BaseItemData>();
-  // With the search inside the menu, a press on the chevron while open is already handled as an outside
-  // click by downshift (closing the menu), so the click must not toggle it open again.
   const wasOpenOnPointerDownRef = useRef(false);
 
   const hasSelection = multi ? selectedItems?.length > 0 : !!selectedItem;
   const iconButtonSize = sizeMap[size] || "small";
 
-  const chevronLabelledBy = label ? getLabelProps().id : undefined;
+  const labelId = label ? getLabelProps().id : undefined;
   const chevronAriaLabel = label ? undefined : ariaLabel || inputAriaLabel;
+  const clearButtonId = labelId && clearAriaLabel ? `${labelId}-clear` : undefined;
+  const clearButtonAriaLabel =
+    !labelId && clearAriaLabel && ariaLabel ? `${clearAriaLabel} ${ariaLabel}` : clearAriaLabel;
 
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -52,6 +54,9 @@ const TriggerActions = () => {
       contextOnClear();
     } else {
       reset();
+    }
+    if (searchInMenu) {
+      focusTrigger?.();
     }
   };
 
@@ -74,11 +79,13 @@ const TriggerActions = () => {
         )}
         {hasSelection && clearable && !disabled && (
           <IconButton
+            id={clearButtonId}
             data-testid="dropdown-clear-button"
             icon={CloseSmall}
             onClick={handleClear}
             size={iconButtonSize}
-            aria-label={clearAriaLabel}
+            aria-label={clearButtonAriaLabel}
+            aria-labelledby={clearButtonId ? `${clearButtonId} ${labelId}` : undefined}
             hideTooltip
           />
         )}
@@ -89,7 +96,7 @@ const TriggerActions = () => {
             disabled={disabled}
             aria-controls={getMenuProps().id}
             aria-expanded={isOpen}
-            aria-labelledby={chevronLabelledBy}
+            aria-labelledby={labelId}
             aria-label={chevronAriaLabel}
             // The accessible name is for assistive tech only — don't surface it as a hover tooltip.
             hideTooltip

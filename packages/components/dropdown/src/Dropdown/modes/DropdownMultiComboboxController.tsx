@@ -91,7 +91,20 @@ const DropdownMultiComboboxController = <Item extends BaseItemData<Record<string
     highlightedIndex,
     selectedItems: hookSelectedItems || [],
     filteredOptions,
-    getToggleButtonProps,
+    getToggleButtonProps: searchInMenu
+      ? (toggleOptions?: any) =>
+          getToggleButtonProps({
+            ...(toggleOptions || {}),
+            onFocus: (event: React.FocusEvent<HTMLElement>) => {
+              setIsFocused(true);
+              toggleOptions?.onFocus?.(event);
+            },
+            onBlur: (event: React.FocusEvent<HTMLElement>) => {
+              setIsFocused(false);
+              toggleOptions?.onBlur?.(event);
+            }
+          })
+      : getToggleButtonProps,
     getLabelProps,
     getMenuProps,
     getItemProps,

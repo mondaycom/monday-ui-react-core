@@ -114,7 +114,6 @@ function useDropdownCombobox<T extends BaseItemData<Record<string, unknown>>>(
     ),
     onStateChange: useCallback(
       ({ type, isOpen: nextIsOpen }) => {
-        // With the search inside the menu, closing via keyboard or selection returns focus to the trigger.
         if (searchInMenu) {
           if (nextIsOpen === false && MENU_SEARCH_FOCUS_RETURN_TYPES.includes(type)) {
             toggleButtonRef.current?.focus();
@@ -134,7 +133,6 @@ function useDropdownCombobox<T extends BaseItemData<Record<string, unknown>>>(
     ),
     stateReducer: (state, actionAndChanges) => {
       const { type } = actionAndChanges;
-      // The menu search is cleared whenever the menu closes, so reopening shows the full list.
       const changes =
         searchInMenu && state.isOpen && actionAndChanges.changes.isOpen === false
           ? { ...actionAndChanges.changes, inputValue: null }

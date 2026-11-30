@@ -45,7 +45,6 @@ const useTriggerToggleProps = (): Record<string, unknown> => {
   const toggleProps = getToggleButtonProps({
     ...baseProps,
     role: "button",
-    "aria-haspopup": "listbox",
     "aria-activedescendant": undefined,
     tabIndex: 0,
     disabled: disabled || readOnly,
@@ -60,8 +59,6 @@ const useTriggerToggleProps = (): Record<string, unknown> => {
     }
   });
 
-  // Chips are wrapped in a labelled group, which would replace their text in the computed name, so a
-  // multi-select with a selection references a visually hidden list of the selected values instead.
   const selectedValueId = multi && selectedItems.length > 0 ? getSelectedValueId(getLabelProps().id) : undefined;
 
   if (labelId) {

@@ -93,7 +93,20 @@ const DropdownComboboxController = <Item extends BaseItemData<Record<string, unk
     selectedItem: hookSelectedItem,
     selectedItems: [],
     filteredOptions,
-    getToggleButtonProps,
+    getToggleButtonProps: searchInMenu
+      ? (toggleOptions?: any) =>
+          getToggleButtonProps({
+            ...(toggleOptions || {}),
+            onFocus: (event: React.FocusEvent<HTMLElement>) => {
+              setIsFocused(true);
+              toggleOptions?.onFocus?.(event);
+            },
+            onBlur: (event: React.FocusEvent<HTMLElement>) => {
+              setIsFocused(false);
+              toggleOptions?.onBlur?.(event);
+            }
+          })
+      : getToggleButtonProps,
     getLabelProps,
     getMenuProps,
     getItemProps,

@@ -26,6 +26,11 @@ function renderDropdown(props?: Partial<BaseDropdownProps<BaseItemData>>) {
 const getTrigger = () => screen.getByRole("button", { name: /^Fruit .+/ });
 const getSearchInput = () => screen.getByRole("combobox");
 const getOptionLabels = () => screen.queryAllByRole("option").map(option => option.textContent);
+const getSelectedLabels = () =>
+  screen
+    .queryAllByRole("option")
+    .filter(option => option.getAttribute("aria-selected") === "true")
+    .map(option => option.textContent);
 
 describe("Dropdown with searchPlacement='menu'", () => {
   describe("single select", () => {
@@ -36,7 +41,7 @@ describe("Dropdown with searchPlacement='menu'", () => {
       expect(trigger).toHaveTextContent("Pick a fruit");
       expect(trigger.tagName).not.toBe("INPUT");
       expect(trigger).toHaveAttribute("tabindex", "0");
-      expect(trigger).toHaveAttribute("aria-haspopup", "listbox");
+      expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
       expect(trigger).toHaveAttribute("aria-expanded", "false");
       expect(screen.queryByPlaceholderText("Pick a fruit")).not.toBeInTheDocument();
     });
@@ -175,6 +180,93 @@ describe("Dropdown with searchPlacement='menu'", () => {
       expect(getTrigger()).toHaveAttribute("aria-expanded", "false");
     });
 
+    it("should name the menu dialog after the field label", () => {
+      renderDropdown();
+
+      fireEvent.click(getTrigger());
+
+      const dialog = screen.getByRole("dialog", { name: "Fruit" });
+      expect(within(dialog).getByRole("combobox")).toBe(getSearchInput());
+      expect(within(dialog).getByRole("listbox")).toBeInTheDocument();
+    });
+
+    it("should name the menu dialog with the aria-label when there is no visible label", () => {
+      const { container } = renderDropdown({ label: undefined, "aria-label": "Fruits" });
+
+      fireEvent.click(container.querySelector("[aria-haspopup='dialog']"));
+
+      const dialog = screen.getByRole("dialog", { name: "Fruits" });
+      expect(within(dialog).getByRole("listbox", { name: "Fruits" })).toBeInTheDocument();
+    });
+
+    it("should include the field label in the clear button name and return focus to the trigger after clearing", () => {
+      const onChange = vi.fn();
+      renderDropdown({ defaultValue: options[1], clearAriaLabel: "Clear", onChange });
+
+      const clearButton = screen.getByRole("button", { name: "Clear Fruit" });
+      clearButton.focus();
+      fireEvent.click(clearButton);
+
+      expect(onChange).toHaveBeenLastCalledWith(null);
+      expect(getTrigger()).toHaveTextContent("Pick a fruit");
+      expect(getTrigger()).toHaveFocus();
+    });
+
+    it("should include the aria-label in the clear button name when there is no visible label", () => {
+      renderDropdown({ label: undefined, "aria-label": "Fruits", defaultValue: options[1], clearAriaLabel: "Clear" });
+
+      expect(screen.getByRole("button", { name: "Clear Fruits" })).toBeInTheDocument();
+    });
+
+    it("should show the focused state on the field while the trigger has focus", () => {
+      renderDropdown();
+      const field = getTrigger().closest(".wrapper");
+
+      expect(field).not.toHaveClass("active");
+
+      fireEvent.focus(getTrigger());
+      expect(field).toHaveClass("active");
+
+      fireEvent.blur(getTrigger());
+      expect(field).not.toHaveClass("active");
+    });
+
+    it("should mark the highlighted option with a focus indicator only while navigating with the keyboard", () => {
+      renderDropdown();
+
+      fireEvent.keyDown(getTrigger(), { key: "Enter" });
+      fireEvent.keyDown(getSearchInput(), { key: "ArrowDown" });
+
+      const highlighted = document.getElementById(getSearchInput().getAttribute("aria-activedescendant"));
+      expect(highlighted).toHaveClass("highlighted");
+      expect(highlighted).toHaveClass("keyboardHighlighted");
+
+      fireEvent.mouseMove(highlighted);
+      expect(highlighted).toHaveClass("highlighted");
+      expect(highlighted).not.toHaveClass("keyboardHighlighted");
+    });
+
+    it("should announce the no results message in a status region outside the listbox", () => {
+      renderDropdown({ noOptionsMessage: "No fruits found" });
+
+      fireEvent.click(getTrigger());
+      const dialog = screen.getByRole("dialog", { name: "Fruit" });
+      const status = within(dialog).getByRole("status");
+      expect(status).toBeEmptyDOMElement();
+
+      fireEvent.change(getSearchInput(), { target: { value: "zzz" } });
+
+      expect(within(dialog).getByRole("status")).toBe(status);
+      expect(status).toHaveTextContent("No fruits found");
+      expect(status.querySelector("[aria-selected]")).toBeNull();
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+      fireEvent.change(getSearchInput(), { target: { value: "" } });
+
+      expect(status).toBeEmptyDOMElement();
+      expect(screen.getByRole("listbox")).toBeInTheDocument();
+    });
+
     it("should ignore inlineSelectedValue and keep the selected value in the trigger", () => {
       renderDropdown({ inlineSelectedValue: true, defaultValue: options[0] });
 
@@ -198,6 +290,34 @@ describe("Dropdown with searchPlacement='menu'", () => {
       expect(getTrigger()).toHaveAttribute("aria-expanded", "true");
       expect(getTrigger()).toHaveTextContent("Banana");
       expect(getSearchInput()).toHaveValue("");
+    });
+
+    it.each(["Enter", " "])("should toggle the highlighted option each time '%s' is pressed", key => {
+      renderDropdown({ multi: true } as Partial<BaseDropdownProps<BaseItemData>>);
+
+      fireEvent.click(getTrigger());
+      fireEvent.keyDown(getSearchInput(), { key: "ArrowDown" });
+
+      fireEvent.keyDown(getSearchInput(), { key });
+      expect(getSelectedLabels()).toEqual(["Apple"]);
+
+      fireEvent.keyDown(getSearchInput(), { key });
+      expect(getSelectedLabels()).toEqual([]);
+
+      fireEvent.keyDown(getSearchInput(), { key });
+      expect(getSelectedLabels()).toEqual(["Apple"]);
+      expect(getTrigger()).toHaveAttribute("aria-expanded", "true");
+    });
+
+    it("should deselect an option when it is clicked again without reopening the menu", () => {
+      renderDropdown({ multi: true } as Partial<BaseDropdownProps<BaseItemData>>);
+
+      fireEvent.click(getTrigger());
+      fireEvent.click(screen.getByRole("option", { name: "Banana" }));
+      expect(getSelectedLabels()).toEqual(["Banana"]);
+
+      fireEvent.click(screen.getByRole("option", { name: "Banana" }));
+      expect(getSelectedLabels()).toEqual([]);
     });
 
     it("should include the selected chips in the trigger's accessible name", () => {
@@ -231,7 +351,7 @@ describe("Dropdown with searchPlacement='menu'", () => {
       } as Partial<BaseDropdownProps<BaseItemData>>);
 
       const trigger = screen.getByRole("button", { name: "Fruits", description: "Banana" });
-      expect(trigger).toHaveAttribute("aria-haspopup", "listbox");
+      expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
       expect(trigger).toHaveAccessibleDescription("Banana");
     });
 
