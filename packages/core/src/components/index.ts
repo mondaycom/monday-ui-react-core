@@ -1,3 +1,4 @@
+// Temporary line to trigger a full CI run and a prerelease. Do not merge.
 export * from "@vibe/accordion";
 export * from "@vibe/alert-banner";
 export * from "@vibe/attention-box";
