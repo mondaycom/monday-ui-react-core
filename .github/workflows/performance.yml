@@ -16,8 +16,6 @@ jobs:
     uses: ./.github/workflows/build-and-upload.yml
     with:
       skip_release_artifacts: true
-    secrets:
-      npm_token: ${{ secrets.npm_token }}
 
   performance:
     runs-on: ubuntu-latest
@@ -31,8 +29,6 @@ jobs:
 
       - name: Run Setup
         uses: ./.github/actions/setup
-        with:
-          npm_token: ${{ secrets.npm_token }}
 
       - name: Download build artifacts
         uses: ./.github/actions/download-builds

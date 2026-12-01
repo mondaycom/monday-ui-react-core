@@ -8,8 +8,6 @@ jobs:
   build:
     name: Build
     uses: ./.github/workflows/build-and-upload.yml
-    secrets:
-      npm_token: ${{ secrets.npm_token }}
 
   test:
     name: Test
@@ -17,8 +15,6 @@ jobs:
     uses: ./.github/workflows/test.yml
     with:
       has_changes: ${{ needs.build.outputs.has_changes }}
-    secrets:
-      npm_token: ${{ secrets.npm_token }}
 
   commitlint:
     name: Commit Lint
