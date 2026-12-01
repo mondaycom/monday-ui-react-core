@@ -13,8 +13,6 @@ jobs:
     uses: ./.github/workflows/build-and-upload.yml
     with:
       skip_release_artifacts: true
-    secrets:
-      npm_token: ${{ secrets.npm_token }}
 
   publish-chromatic:
     name: Publish Chromatic
@@ -26,8 +24,6 @@ jobs:
           fetch-depth: 0
       - name: Run Setup
         uses: ./.github/actions/setup
-        with:
-          npm_token: ${{ secrets.npm_token }}
       - uses: ./.github/actions/download-builds
         if: ${{ needs.build.outputs.has_changes == 'true' }}
       - name: Publish to Chromatic

@@ -10,9 +10,6 @@ on:
         description: Whether there are any changes in the monorepo.
         type: string
         required: true
-    secrets:
-      npm_token:
-        required: true
 
 jobs:
   checks:
@@ -34,8 +31,6 @@ jobs:
           fetch-depth: 0
       - name: Run Setup
         uses: ./.github/actions/setup
-        with:
-          npm_token: ${{ secrets.npm_token }}
       - id: determine-since-flag
         uses: ./.github/actions/determine-lerna-since-flag
       - uses: ./.github/actions/download-builds
@@ -59,8 +54,6 @@ jobs:
           fetch-depth: 0
       - name: Run Setup
         uses: ./.github/actions/setup
-        with:
-          npm_token: ${{ secrets.npm_token }}
       - id: determine-since-flag
         uses: ./.github/actions/determine-lerna-since-flag
       - uses: ./.github/actions/download-builds
