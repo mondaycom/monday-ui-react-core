@@ -409,4 +409,48 @@ describe("TextField Tests", () => {
       expect(handleChange).toHaveBeenCalledWith("new value", expect.anything());
     });
   });
+
+  describe("accessible name", () => {
+    it("should not render an empty aria-label when there is no inputAriaLabel or placeholder", () => {
+      const { container } = render(<TextField id="no-name" />);
+
+      expect(container.querySelector("#no-name").hasAttribute("aria-label")).toBe(false);
+    });
+
+    it("should keep using the placeholder as aria-label over the title by default", () => {
+      const { container } = render(<TextField id="default-name" title="Board name" placeholder="My first project" />);
+
+      expect(container.querySelector("#default-name")).toHaveAttribute("aria-label", "My first project");
+    });
+
+    it("should name the input by its visible title when shouldUseTitleAsAccessibleName is set", () => {
+      const { container } = render(
+        <TextField id="title-name" title="Board name" placeholder="My first project" shouldUseTitleAsAccessibleName />
+      );
+      const input = container.querySelector("#title-name");
+
+      expect(input).not.toHaveAttribute("aria-label");
+      expect(screen.getByLabelText("Board name")).toBe(input);
+    });
+
+    it("should keep inputAriaLabel when shouldUseTitleAsAccessibleName is set", () => {
+      const { container } = render(
+        <TextField
+          id="explicit-name"
+          title="Board name"
+          placeholder="My first project"
+          inputAriaLabel="Board name, required"
+          shouldUseTitleAsAccessibleName
+        />
+      );
+
+      expect(container.querySelector("#explicit-name")).toHaveAttribute("aria-label", "Board name, required");
+    });
+
+    it("should fall back to the placeholder when shouldUseTitleAsAccessibleName is set without a title", () => {
+      const { container } = render(<TextField id="no-title" placeholder="Search" shouldUseTitleAsAccessibleName />);
+
+      expect(container.querySelector("#no-title")).toHaveAttribute("aria-label", "Search");
+    });
+  });
 });

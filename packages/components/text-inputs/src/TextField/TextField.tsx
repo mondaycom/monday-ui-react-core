@@ -121,6 +121,13 @@ export interface TextFieldProps extends VibeComponentProps {
    */
   inputAriaLabel?: string;
   /**
+   * If true and a `title` is provided, the placeholder is no longer used as the input's `aria-label`,
+   * so the visible title (rendered as a `<label for>`) becomes the accessible name (WCAG 2.5.3, 4.1.2).
+   * Requires a unique `id`, since the label is associated with the input through it.
+   * `inputAriaLabel` still takes precedence when set.
+   */
+  shouldUseTitleAsAccessibleName?: boolean;
+  /**
    * The ID of the container where search results are displayed.
    */
   searchResultsContainerId?: string;
@@ -231,6 +238,7 @@ const TextField = forwardRef(
       labelIconName,
       showCharCount = false,
       inputAriaLabel,
+      shouldUseTitleAsAccessibleName = false,
       searchResultsContainerId = "",
       activeDescendant = "",
       iconLabel,
@@ -349,6 +357,8 @@ const TextField = forwardRef(
     const allowExceedingMaxLengthTextId = allowExceedingMaxLength ? `${id}-allow-exceeding-max-length-text` : undefined;
     const validationTextId = hasValidationText ? `${id}-validation-text` : undefined;
     const describedBy = [validationTextId, allowExceedingMaxLengthTextId].filter(Boolean).join(" ") || undefined;
+    const placeholderAriaLabel = shouldUseTitleAsAccessibleName && title ? undefined : placeholder;
+    const ariaLabel = inputAriaLabel || placeholderAriaLabel || undefined;
 
     useEffect(() => {
       if (!inputRef?.current || !autoFocus) {
@@ -401,7 +411,7 @@ const TextField = forwardRef(
               onWheel={onWheel}
               maxLength={typeof maxLength === "number" && !allowExceedingMaxLength ? maxLength : undefined}
               role={searchResultsContainerId && "combobox"} // For voice reader
-              aria-label={inputAriaLabel || placeholder}
+              aria-label={ariaLabel}
               aria-invalid={(validation && validation.status === "error") || isRequiredAndEmpty}
               aria-owns={searchResultsContainerId || undefined}
               aria-activedescendant={activeDescendant || undefined}

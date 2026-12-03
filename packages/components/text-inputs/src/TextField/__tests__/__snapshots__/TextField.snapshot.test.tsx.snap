@@ -14,7 +14,6 @@ exports[`TextField renders correctly > when disabled 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -53,7 +52,6 @@ exports[`TextField renders correctly > when loading 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -121,7 +119,6 @@ exports[`TextField renders correctly > when readonly 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input readOnly"
@@ -160,7 +157,6 @@ exports[`TextField renders correctly > when required 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={true}
         autoComplete="off"
         className="input"
@@ -199,7 +195,6 @@ exports[`TextField renders correctly > with another type 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -238,7 +233,6 @@ exports[`TextField renders correctly > with className 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="testClassName input"
@@ -277,7 +271,6 @@ exports[`TextField renders correctly > with date type 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -316,7 +309,6 @@ exports[`TextField renders correctly > with date-time type 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -355,7 +347,6 @@ exports[`TextField renders correctly > with email type 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -394,7 +385,6 @@ exports[`TextField renders correctly > with icon 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input inputHasIcon"
@@ -453,7 +443,6 @@ exports[`TextField renders correctly > with iconLabel and secondaryIconLabel 1`]
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -492,7 +481,6 @@ exports[`TextField renders correctly > with id 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -531,7 +519,6 @@ exports[`TextField renders correctly > with labelIconName 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -570,7 +557,6 @@ exports[`TextField renders correctly > with large size 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -648,7 +634,6 @@ exports[`TextField renders correctly > with role 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -687,7 +672,6 @@ exports[`TextField renders correctly > with secondaryIconName 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input inputHasIcon"
@@ -746,7 +730,6 @@ exports[`TextField renders correctly > with showCharCount 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -803,7 +786,6 @@ exports[`TextField renders correctly > with tel type 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -842,7 +824,6 @@ exports[`TextField renders correctly > with url type 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -882,7 +863,6 @@ exports[`TextField renders correctly > with validation 1`] = `
       <input
         aria-describedby="input-validation-text"
         aria-invalid={true}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -932,7 +912,6 @@ exports[`TextField renders correctly > with value 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
@@ -971,7 +950,6 @@ exports[`TextField renders correctly > with wrapperClassName 1`] = `
     >
       <input
         aria-invalid={false}
-        aria-label=""
         aria-required={false}
         autoComplete="off"
         className="input"
