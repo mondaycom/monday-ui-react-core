@@ -37,7 +37,8 @@ const DropdownComboboxController = <Item extends BaseItemData<Record<string, unk
     readOnly,
     disabled,
     boxMode = false,
-    inlineSelectedValue = false
+    inlineSelectedValue = false,
+    isSelectionPreservedOnBlur = false
   } = props;
 
   const [isFocused, setIsFocused] = useState(false);
@@ -78,7 +79,8 @@ const DropdownComboboxController = <Item extends BaseItemData<Record<string, unk
     filterOption,
     showSelectedOptions,
     id,
-    inlineSelectedValue
+    inlineSelectedValue,
+    isSelectionPreservedOnBlur
   );
 
   const contextValue: DropdownContextProps<Item> = {

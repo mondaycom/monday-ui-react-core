@@ -36,7 +36,8 @@ const DropdownMultiComboboxController = <Item extends BaseItemData<Record<string
     size = "medium",
     id,
     boxMode = false,
-    interactiveChips
+    interactiveChips,
+    isSelectionPreservedOnBlur = false
   } = props;
 
   const initialMultiSelectedItems = Array.isArray(defaultValue) ? defaultValue : [];
@@ -77,7 +78,8 @@ const DropdownMultiComboboxController = <Item extends BaseItemData<Record<string
     filterOption,
     showSelectedOptions,
     id,
-    onOptionRemove
+    onOptionRemove,
+    isSelectionPreservedOnBlur
   );
 
   const contextValue: DropdownContextProps<Item> = {

@@ -20,7 +20,8 @@ function useDropdownCombobox<T extends BaseItemData<Record<string, unknown>>>(
   filterOption?: (option: T, inputValue: string) => boolean,
   showSelectedOptions?: boolean,
   id?: string,
-  inlineSelectedValue?: boolean
+  inlineSelectedValue?: boolean,
+  isSelectionPreservedOnBlur?: boolean
 ) {
   const [currentSelectedItem, setCurrentSelectedItem] = useState<T | null>(defaultValue || null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -129,9 +130,19 @@ function useDropdownCombobox<T extends BaseItemData<Record<string, unknown>>>(
           return inlineSelectedValue
             ? { ...changes, isOpen: !closeMenuOnSelect }
             : { ...changes, inputValue: null, isOpen: !closeMenuOnSelect };
-        case useCombobox.stateChangeTypes.InputBlur:
+        case useCombobox.stateChangeTypes.InputBlur: {
+          // Downshift's blur change carries the highlighted option as the new selectedItem, so Tab
+          // out of the input selects it. isSelectionPreservedOnBlur keeps the current selection (and,
+          // in inline mode, its label) so blur only closes the menu, leaving Enter/Space/click as the
+          // selection paths.
+          const blurChanges = isSelectionPreservedOnBlur
+            ? { ...changes, selectedItem: state.selectedItem, inputValue: state.selectedItem?.label ?? "" }
+            : changes;
+          // Overlay mode clears the input on blur; inline mode keeps the label.
+          return inlineSelectedValue ? blurChanges : { ...blurChanges, inputValue: null };
+        }
         case useCombobox.stateChangeTypes.ControlledPropUpdatedSelectedItem:
-          // Overlay mode clears the input on blur / controlled update; inline mode keeps the label.
+          // Overlay mode clears the input on a controlled update; inline mode keeps the label.
           return inlineSelectedValue ? changes : { ...changes, inputValue: null };
         default:
           return changes;

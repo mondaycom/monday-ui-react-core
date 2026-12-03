@@ -1433,4 +1433,121 @@ describe("DropdownNew", () => {
       expect(chevronButton).not.toBeInTheDocument();
     });
   });
+
+  describe("with isSelectionPreservedOnBlur prop", () => {
+    // Downshift skips blur-selection only when relatedTarget is null, which is also what a bare
+    // fireEvent.blur produces — so these tests must pass a non-null relatedTarget (as a real Tab
+    // does) or they pass regardless of the component's behavior.
+    const blurToNextElement = (input: HTMLElement) =>
+      fireEvent.blur(input, { relatedTarget: document.createElement("button") });
+
+    const highlightFirstOption = (input: HTMLElement) => {
+      fireEvent.click(input);
+      fireEvent.keyDown(input, { key: "ArrowDown", code: "ArrowDown" });
+    };
+
+    it("should select the highlighted option on blur by default", () => {
+      const onChange = vi.fn();
+      const { getByPlaceholderText } = renderDropdown({ onChange });
+
+      const input = getByPlaceholderText("Select an option");
+      highlightFirstOption(input);
+      blurToNextElement(input);
+
+      expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ value: "opt1" }));
+    });
+
+    it("should not select the highlighted option on blur when true", () => {
+      const onChange = vi.fn();
+      const { getByPlaceholderText } = renderDropdown({ onChange, isSelectionPreservedOnBlur: true });
+
+      const input = getByPlaceholderText("Select an option");
+      highlightFirstOption(input);
+      blurToNextElement(input);
+
+      expect(onChange).not.toHaveBeenCalled();
+      // The menu still collapses on blur.
+      expect(input).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("should keep the existing selection on blur when true", () => {
+      const onChange = vi.fn();
+      const { getByRole, getByText } = renderDropdown({ onChange, isSelectionPreservedOnBlur: true });
+
+      const input = getByRole("combobox");
+      fireEvent.click(input);
+      fireEvent.click(getByText("Option 1"));
+      onChange.mockClear();
+
+      // Arrow down to a different option than the selected one (the highlight starts on the
+      // selected Option 1 and Option 2 is disabled, so one press lands on Option 3) and confirm
+      // the highlight before blurring.
+      fireEvent.click(input);
+      fireEvent.keyDown(input, { key: "ArrowDown", code: "ArrowDown" });
+      const highlightedId = input.getAttribute("aria-activedescendant") || "";
+      expect(document.getElementById(highlightedId)).toHaveTextContent("Option 3");
+
+      blurToNextElement(input);
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(getByText("Option 1")).toBeInTheDocument();
+    });
+
+    it("should still select the highlighted option with Enter when true", () => {
+      const onChange = vi.fn();
+      const { getByPlaceholderText } = renderDropdown({ onChange, isSelectionPreservedOnBlur: true });
+
+      const input = getByPlaceholderText("Select an option");
+      highlightFirstOption(input);
+      fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+
+      expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ value: "opt1" }));
+    });
+
+    it("should select the highlighted option on blur by default in multi-select mode", () => {
+      const onChange = vi.fn();
+      const { getByPlaceholderText, getByTestId } = renderDropdown({ multi: true, onChange });
+
+      const input = getByPlaceholderText("Select an option");
+      highlightFirstOption(input);
+      blurToNextElement(input);
+
+      expect(onChange).toHaveBeenCalledWith([expect.objectContaining({ value: "opt1" })]);
+      expect(getByTestId("dropdown-chip-opt1")).toBeInTheDocument();
+    });
+
+    it("should not select the highlighted option on blur in multi-select mode when true", () => {
+      const onChange = vi.fn();
+      const { getByPlaceholderText, queryByTestId } = renderDropdown({
+        multi: true,
+        onChange,
+        isSelectionPreservedOnBlur: true
+      });
+
+      const input = getByPlaceholderText("Select an option");
+      highlightFirstOption(input);
+      blurToNextElement(input);
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(queryByTestId("dropdown-chip-opt1")).not.toBeInTheDocument();
+      // The menu still collapses on blur.
+      expect(input).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("should still select the highlighted option with Enter in multi-select mode when true", () => {
+      const onChange = vi.fn();
+      const { getByPlaceholderText, getByTestId } = renderDropdown({
+        multi: true,
+        onChange,
+        isSelectionPreservedOnBlur: true
+      });
+
+      const input = getByPlaceholderText("Select an option");
+      highlightFirstOption(input);
+      fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+
+      expect(onChange).toHaveBeenCalledWith([expect.objectContaining({ value: "opt1" })]);
+      expect(getByTestId("dropdown-chip-opt1")).toBeInTheDocument();
+    });
+  });
 });

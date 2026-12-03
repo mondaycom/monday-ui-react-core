@@ -284,6 +284,14 @@ export type BaseDropdownProps<Item extends BaseItemData<Record<string, unknown>>
      * If true, displays a loading indicator in the dropdown controls.
      */
     loading?: boolean;
+    /**
+     * Searchable only. If true, leaving the input (Tab or clicking away) no longer selects the
+     * currently highlighted option — the menu just closes and the selection stays as it was.
+     * Selection then only happens on an explicit action (Enter, Space or click). This makes Tab
+     * usable for moving to the next element (WCAG 2.1.1 Keyboard). Opt-in because it changes
+     * existing behavior; defaults to false (blur selects the highlighted option).
+     */
+    isSelectionPreservedOnBlur?: boolean;
   } & (MultiSelectSpecifics<Item> | SingleSelectSpecifics<Item>);
 
 export type DropdownSizes = "small" | "medium" | "large";

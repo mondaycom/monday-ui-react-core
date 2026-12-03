@@ -21,7 +21,8 @@ function useDropdownMultiCombobox<T extends BaseItemData<Record<string, unknown>
   filterOption?: (option: T, inputValue: string) => boolean,
   showSelectedOptions?: boolean,
   id?: string,
-  onOptionRemove?: (option: T) => void
+  onOptionRemove?: (option: T) => void,
+  isSelectionPreservedOnBlur?: boolean
 ) {
   // Use controlled value if provided, otherwise use internal state
   const currentSelectedItems = value !== undefined ? value : selectedItems;
@@ -140,6 +141,12 @@ function useDropdownMultiCombobox<T extends BaseItemData<Record<string, unknown>
             highlightedIndex: (changes.selectedItem?.index as number) ?? 0
           };
         case useCombobox.stateChangeTypes.InputBlur:
+          // Downshift's blur change carries the highlighted option as the new selectedItem, so Tab
+          // out of the input toggles it. isSelectionPreservedOnBlur keeps the current selection so
+          // blur only closes the menu, leaving Enter/Space/click as the selection paths.
+          return isSelectionPreservedOnBlur
+            ? { ...changes, selectedItem: state.selectedItem, inputValue: null }
+            : { ...changes, inputValue: null };
         case useCombobox.stateChangeTypes.ControlledPropUpdatedSelectedItem:
           return { ...changes, inputValue: null };
         default:

@@ -399,6 +399,53 @@ export const Searchable: Story = {
   }
 };
 
+export const SelectionPreservedOnBlur: Story = {
+  render: () => {
+    const options = useMemo(
+      () => [
+        { value: "Item 1", label: "Item 1" },
+        { value: "Item 2", label: "Item 2" },
+        { value: "Item 3", label: "Item 3" }
+      ],
+      []
+    );
+
+    return (
+      <Flex direction="column" gap="medium" align="start">
+        <div style={{ width: "300px" }}>
+          <Dropdown
+            id="selection-preserved-on-blur-single"
+            aria-label="Searchable, selection preserved on blur"
+            placeholder="Search an item"
+            options={options}
+            searchable
+            isSelectionPreservedOnBlur
+            maxMenuHeight={170}
+            clearAriaLabel="Clear"
+          />
+        </div>
+        <div style={{ width: "300px" }}>
+          <Dropdown
+            id="selection-preserved-on-blur-multi"
+            aria-label="Searchable multi-select, selection preserved on blur"
+            placeholder="Search items"
+            options={options}
+            searchable
+            multi
+            isSelectionPreservedOnBlur
+            maxMenuHeight={170}
+            clearAriaLabel="Clear"
+          />
+        </div>
+        <Text type="text2" color="secondary">
+          Arrow down to highlight an option, then press Tab: focus moves on and nothing is selected. Select with Enter,
+          Space or a click instead.
+        </Text>
+      </Flex>
+    );
+  }
+};
+
 export const DropdownWithGroups: Story = {
   render: () => {
     const options = useMemo(
