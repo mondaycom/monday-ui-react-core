@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     # npm trusted publishing (OIDC): no npm token is stored. npm matches this workflow's file name and the
     # environment name below against the trusted publisher configured on npmjs.com for every published package.
-    environment: npm-prerelease
+    environment: prerelease
     permissions:
       id-token: write # npm trusted publishing
       contents: read
