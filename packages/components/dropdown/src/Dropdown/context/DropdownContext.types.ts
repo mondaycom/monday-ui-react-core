@@ -42,6 +42,7 @@ type InheritedDropdownProps<Item extends BaseItemData<Record<string, unknown>>> 
     | "menuWrapperClassName"
     | "loading"
     | "minVisibleCount"
+    | "isChipRemovalAnnounced"
     | "boxMode"
     | "borderless"
     | "onFocus"
@@ -82,4 +83,6 @@ export interface DropdownContextProps<Item extends BaseItemData<Record<string, u
   interactiveChips?: boolean;
   /** Id of the helper text element, linked to the combobox/trigger via aria-describedby. */
   helperTextId?: string;
+  /** Text for the chip-removal live region. Empty when the consumer has not opted in. */
+  chipRemovalAnnouncement?: string;
 }

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { type DropdownMultiControllerProps } from "../Dropdown.types";
 import useDropdownMultiCombobox from "../hooks/useDropdownMultiCombobox";
+import useChipRemovalAnnouncement from "../hooks/useChipRemovalAnnouncement";
 import { type BaseItemData } from "@vibe/base-list";
 import { type DropdownContextProps } from "../context/DropdownContext.types";
 import DropdownWrapperUI from "../components/DropdownWrapperUI";
@@ -36,12 +37,14 @@ const DropdownMultiComboboxController = <Item extends BaseItemData<Record<string
     size = "medium",
     id,
     boxMode = false,
-    interactiveChips
+    interactiveChips,
+    isChipRemovalAnnounced
   } = props;
 
   const initialMultiSelectedItems = Array.isArray(defaultValue) ? defaultValue : [];
   const [multiSelectedItemsState, setMultiSelectedItemsState] = useState<Item[]>(initialMultiSelectedItems);
   const [isFocused, setIsFocused] = useState(false);
+  const { announceRemoval, chipRemovalAnnouncement } = useChipRemovalAnnouncement<Item>(isChipRemovalAnnounced);
 
   const {
     isOpen,
@@ -77,7 +80,8 @@ const DropdownMultiComboboxController = <Item extends BaseItemData<Record<string
     filterOption,
     showSelectedOptions,
     id,
-    onOptionRemove
+    onOptionRemove,
+    announceRemoval
   );
 
   const contextValue: DropdownContextProps<Item> = {
@@ -124,7 +128,9 @@ const DropdownMultiComboboxController = <Item extends BaseItemData<Record<string
         hookRemoveSelectedItem(option);
       }
       onOptionRemove?.(option);
+      announceRemoval(option);
     },
+    chipRemovalAnnouncement,
     addSelectedItem: hookAddSelectedItem,
     removeSelectedItem: hookRemoveSelectedItem,
     getSelectedItemProps: hookGetSelectedItemProps,

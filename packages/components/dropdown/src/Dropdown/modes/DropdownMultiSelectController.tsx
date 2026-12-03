@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { type DropdownMultiControllerProps } from "../Dropdown.types";
 import useDropdownMultiSelect from "../hooks/useDropdownMultiSelect";
+import useChipRemovalAnnouncement from "../hooks/useChipRemovalAnnouncement";
 import { type BaseItemData } from "@vibe/base-list";
 import { type DropdownContextProps } from "../context/DropdownContext.types";
 import DropdownWrapperUI from "../components/DropdownWrapperUI";
@@ -28,12 +29,14 @@ const DropdownMultiSelectController = <Item extends BaseItemData<Record<string, 
     onBlur,
     loading = false,
     size = "medium",
-    id
+    id,
+    isChipRemovalAnnounced
   } = props;
 
   const initialMultiSelectedItems = Array.isArray(defaultValue) ? defaultValue : [];
   const [multiSelectedItemsState, setMultiSelectedItemsState] = useState<Item[]>(initialMultiSelectedItems);
   const [isFocused, setIsFocused] = useState(false);
+  const { announceRemoval, chipRemovalAnnouncement } = useChipRemovalAnnouncement<Item>(isChipRemovalAnnounced);
 
   const {
     isOpen,
@@ -106,7 +109,9 @@ const DropdownMultiSelectController = <Item extends BaseItemData<Record<string, 
         hookRemoveSelectedItem(option);
       }
       onOptionRemove?.(option);
+      announceRemoval(option);
     },
+    chipRemovalAnnouncement,
     addSelectedItem: hookAddSelectedItem,
     removeSelectedItem: hookRemoveSelectedItem,
     size,

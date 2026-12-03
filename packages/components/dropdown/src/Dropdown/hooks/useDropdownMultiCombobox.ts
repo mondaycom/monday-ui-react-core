@@ -21,7 +21,8 @@ function useDropdownMultiCombobox<T extends BaseItemData<Record<string, unknown>
   filterOption?: (option: T, inputValue: string) => boolean,
   showSelectedOptions?: boolean,
   id?: string,
-  onOptionRemove?: (option: T) => void
+  onOptionRemove?: (option: T) => void,
+  onChipRemovedByKeyboard?: (option: T) => void
 ) {
   // Use controlled value if provided, otherwise use internal state
   const currentSelectedItems = value !== undefined ? value : selectedItems;
@@ -59,13 +60,19 @@ function useDropdownMultiCombobox<T extends BaseItemData<Record<string, unknown>
     },
     onStateChange: ({ type, selectedItems: newSelectedItems }) => {
       // Notify onOptionRemove for keyboard-driven chip deletion (× button uses contextOnOptionRemove).
-      if (
-        (type === useMultipleSelection.stateChangeTypes.SelectedItemKeyDownBackspace ||
-          type === useMultipleSelection.stateChangeTypes.SelectedItemKeyDownDelete) &&
-        newSelectedItems
-      ) {
+      const isChipKeyDownRemoval =
+        type === useMultipleSelection.stateChangeTypes.SelectedItemKeyDownBackspace ||
+        type === useMultipleSelection.stateChangeTypes.SelectedItemKeyDownDelete;
+      // Backspace in the empty input also drops the last chip. It is announced, but deliberately does
+      // not fire onOptionRemove — that callback's existing firing surface stays unchanged.
+      const isRemoval = isChipKeyDownRemoval || type === useMultipleSelection.stateChangeTypes.DropdownKeyDownBackspace;
+
+      if (isRemoval && newSelectedItems) {
         const removedItem = currentSelectedItems.find(item => !newSelectedItems.some(si => si.value === item.value));
-        if (removedItem) onOptionRemove?.(removedItem);
+        if (removedItem) {
+          if (isChipKeyDownRemoval) onOptionRemove?.(removedItem);
+          onChipRemovedByKeyboard?.(removedItem);
+        }
       }
     }
   });

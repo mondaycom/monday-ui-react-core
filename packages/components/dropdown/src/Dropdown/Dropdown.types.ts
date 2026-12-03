@@ -27,6 +27,15 @@ interface MultiSelectSpecifics<Item extends BaseItemData<Record<string, unknown>
    */
   interactiveChips?: boolean;
   /**
+   * If true, removing a selected chip announces "<label> removed" to assistive technology through a
+   * live region inside the trigger, so the removal is conveyed without moving focus off the close
+   * button (WCAG 2.1 AA, 4.1.3 Status Messages). Applies to every chip removal surface: the chip's
+   * close button, Backspace/Delete on a focused chip, and the overflow dialog's chips.
+   * Opt-in because it adds a live region that speaks on removal, changing what existing consumers
+   * hear. Defaults to false, which keeps today's silent behavior.
+   */
+  isChipRemovalAnnounced?: boolean;
+  /**
    * The function to call to render the selected value on single select mode.
    */
   valueRenderer?: never;
@@ -65,6 +74,10 @@ interface SingleSelectSpecifics<Item extends BaseItemData<Record<string, unknown
    * Callback fired when an option is removed in multi-select mode. (Not available for single select)
    */
   onOptionRemove?: never;
+  /**
+   * If true, chip removal is announced via a live region. (Not available for single select)
+   */
+  isChipRemovalAnnounced?: never;
   /**
    * The function to call to render the selected value on single select mode.
    */

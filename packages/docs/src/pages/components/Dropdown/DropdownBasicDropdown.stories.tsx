@@ -261,6 +261,41 @@ export const NonRemovableOptions: Story = {
   }
 };
 
+export const MultiSelectWithAnnouncedChipRemoval: Story = {
+  render: () => {
+    const options = useMemo(
+      () => [
+        { value: "1", label: "Sponsor expo" },
+        { value: "2", label: "Book venue" },
+        { value: "3", label: "Send invites" }
+      ],
+      []
+    );
+
+    return (
+      <Flex direction="column" gap="medium">
+        <Text>
+          With <code>isChipRemovalAnnounced</code>, removing a chip announces &quot;Sponsor expo removed&quot; through a
+          live region, so screen reader users hear which item went away without focus leaving the close button. Turn on
+          a screen reader and remove a chip to hear it.
+        </Text>
+        <div style={{ width: "350px", marginBottom: "50px" }}>
+          <Dropdown
+            id="multi-select-announced-removal"
+            aria-label="Tasks"
+            placeholder="Select tasks"
+            defaultValue={[options[0], options[1]]}
+            options={options}
+            multi
+            isChipRemovalAnnounced
+            clearAriaLabel="Clear"
+          />
+        </div>
+      </Flex>
+    );
+  }
+};
+
 export const DropdownWithIconOrAvatar: Story = {
   render: () => {
     const optionsIcons: any = useMemo(

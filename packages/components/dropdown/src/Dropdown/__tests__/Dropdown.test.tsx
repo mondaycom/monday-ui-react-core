@@ -1012,6 +1012,106 @@ describe("DropdownNew", () => {
         expect(description).toHaveTextContent("Option 1, Option 3");
       });
     });
+
+    describe("isChipRemovalAnnounced", () => {
+      it("should not render a live region by default", () => {
+        const { getByPlaceholderText, getByText, getByRole, queryByRole } = renderDropdown({ multi: true });
+
+        fireEvent.click(getByPlaceholderText("Select an option"));
+        fireEvent.click(getByText("Option 1"));
+        fireEvent.click(getByRole("button", { name: "Remove Option 1" }));
+
+        expect(queryByRole("status")).not.toBeInTheDocument();
+      });
+
+      it("should announce the removed item's label in a live region when opted in", () => {
+        const { getByPlaceholderText, getByText, getByRole } = renderDropdown({
+          multi: true,
+          isChipRemovalAnnounced: true
+        });
+
+        fireEvent.click(getByPlaceholderText("Select an option"));
+        fireEvent.click(getByText("Option 1"));
+
+        const liveRegion = getByRole("status");
+        expect(liveRegion).toHaveAttribute("aria-live", "polite");
+        expect(liveRegion).toHaveAttribute("aria-atomic", "true");
+        // Empty until a removal happens - the element is mounted up front so the text change is announced.
+        expect(liveRegion).toHaveTextContent("");
+
+        fireEvent.click(getByRole("button", { name: "Remove Option 1" }));
+
+        expect(getByRole("status")).toHaveTextContent("Option 1 removed");
+      });
+
+      it("should announce removal from the non-searchable multi-select trigger", () => {
+        const { getByRole, getByText } = renderDropdown({
+          multi: true,
+          searchable: false,
+          isChipRemovalAnnounced: true
+        });
+
+        fireEvent.click(getByRole("combobox"));
+        fireEvent.click(getByText("Option 3"));
+        fireEvent.click(getByRole("button", { name: "Remove Option 3" }));
+
+        expect(getByRole("status")).toHaveTextContent("Option 3 removed");
+      });
+
+      it("should alternate padding so a repeated identical message still re-announces", () => {
+        const { getByPlaceholderText, getByRole, getByText } = renderDropdown({
+          multi: true,
+          isChipRemovalAnnounced: true
+        });
+
+        fireEvent.click(getByPlaceholderText("Select an option"));
+        fireEvent.click(getByText("Option 1"));
+        fireEvent.click(getByText("Option 3"));
+
+        fireEvent.click(getByRole("button", { name: "Remove Option 1" }));
+        // Odd removal carries a trailing NBSP, so removing the same label twice in a row still
+        // changes the text node - screen readers only announce a live region on change.
+        expect(getByRole("status").textContent).toBe("Option 1 removed ");
+
+        fireEvent.click(getByRole("button", { name: "Remove Option 3" }));
+        expect(getByRole("status").textContent).toBe("Option 3 removed");
+      });
+
+      it("should keep focus on the removal control rather than moving it to the live region", () => {
+        const { getByRole, getByPlaceholderText, getByText } = renderDropdown({
+          multi: true,
+          isChipRemovalAnnounced: true
+        });
+
+        fireEvent.click(getByPlaceholderText("Select an option"));
+        fireEvent.click(getByText("Option 1"));
+        fireEvent.click(getByText("Option 3"));
+
+        const activeBefore = document.activeElement;
+        fireEvent.click(getByRole("button", { name: "Remove Option 1" }));
+
+        expect(getByRole("status")).toHaveTextContent("Option 1 removed");
+        expect(document.activeElement).toBe(activeBefore);
+      });
+
+      it("should announce keyboard-driven chip removal with interactiveChips", () => {
+        const { getByRole, queryByTestId } = renderDropdown({
+          multi: true,
+          interactiveChips: true,
+          isChipRemovalAnnounced: true
+        });
+
+        fireEvent.click(getByRole("combobox"));
+        fireEvent.click(within(getByRole("listbox")).getByText("Option 1"));
+        fireEvent.click(within(getByRole("listbox")).getByText("Option 3"));
+
+        // Backspace in the empty input drops the last chip - a removal path distinct from the × button.
+        fireEvent.keyDown(getByRole("combobox"), { key: "Backspace" });
+
+        expect(queryByTestId("dropdown-chip-opt3")).not.toBeInTheDocument();
+        expect(getByRole("status")).toHaveTextContent("Option 3 removed");
+      });
+    });
   });
 
   describe("with custom type", () => {
