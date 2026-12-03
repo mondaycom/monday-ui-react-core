@@ -8,6 +8,7 @@ import useItemsOverflow from "../../hooks/useItemsOverflow";
 import styles from "./MultiSelectedValues.module.scss";
 import cx from "classnames";
 import DropdownChip from "../Trigger/DropdownChip";
+import { getChipCloseButtons, getNearestTarget, isFocusLost } from "../../utils/chipFocusUtils";
 
 const INPUT_DEDUCTED_WIDTH = 48;
 
@@ -64,6 +65,22 @@ function MultiSelectedValues<Item extends BaseItemData<Record<string, unknown>>>
     });
   }, []);
 
+  // Removing a chip from the overflow dialog unmounts its focused × button. Keep focus in the dialog on the
+  // next (or previous) chip's ×. Scheduled before onRemove so it runs ahead of the trigger's own
+  // restoration, which takes over (last visible chip or the input) once the dialog has no chips left.
+  const handleDialogChipRemove = useCallback(
+    (item: Item, index: number) => {
+      if (!isFocusLost()) {
+        requestAnimationFrame(() => {
+          if (!isFocusLost()) return;
+          getNearestTarget(getChipCloseButtons(dialogContentRef.current), index)?.focus();
+        });
+      }
+      onRemove(item);
+    },
+    [onRemove]
+  );
+
   const itemRefs = useMemo(() => selectedItems.map(() => createRef<HTMLDivElement>()), [selectedItems]);
 
   const { visibleCount, hasMeasured } = useItemsOverflow({
@@ -87,12 +104,12 @@ function MultiSelectedValues<Item extends BaseItemData<Record<string, unknown>>>
     return () => (
       <DialogContentContainer>
         <Flex direction="column" gap="xs" align="start" ref={dialogContentRef} className={styles.hiddenChipsDialog}>
-          {hiddenItems.map(item => {
+          {hiddenItems.map((item, index) => {
             return (
               <DropdownChip
                 key={`dropdown-chip-dialog-${item.value}`}
                 item={item}
-                onDelete={() => onRemove(item)}
+                onDelete={() => handleDialogChipRemove(item, index)}
                 className={styles.dialogChip}
                 disabled={disabled}
                 readOnly={readOnly}
@@ -102,7 +119,7 @@ function MultiSelectedValues<Item extends BaseItemData<Record<string, unknown>>>
         </Flex>
       </DialogContentContainer>
     );
-  }, [hiddenItems, onRemove, disabled, readOnly]);
+  }, [hiddenItems, handleDialogChipRemove, disabled, readOnly]);
 
   const chipElements = useMemo(() => {
     return selectedItems.map((item, index) => {

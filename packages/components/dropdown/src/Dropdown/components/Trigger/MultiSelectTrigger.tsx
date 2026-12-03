@@ -9,6 +9,7 @@ import styles from "./Trigger.module.scss";
 import { getStyle } from "@vibe/shared";
 import cx from "classnames";
 import DropdownChip from "./DropdownChip";
+import { getChipCloseButtons, getNearestTarget, isFocusLost } from "../../utils/chipFocusUtils";
 
 const MultiSelectTrigger = () => {
   const {
@@ -35,18 +36,30 @@ const MultiSelectTrigger = () => {
   const triggerRef = useRef<HTMLDivElement>(null);
   const removedFocusedElementRef = useRef<HTMLElement | null>(null);
 
-  // Selecting or removing an item re-parents the input (multiline renders it inside the last chip) or
-  // deletes the focused chip button, which drops focus to <body>. Move it back to the combobox.
+  // Selecting an item re-parents the input (multiline renders it inside the last chip), which drops focus
+  // to <body>. Move it back to the combobox.
   const rememberFocusedElement = useCallback((element: HTMLElement) => {
     removedFocusedElementRef.current = element;
   }, []);
 
+  // Removing a chip with its × button unmounts the focused close button, and removing the last chip
+  // swaps the whole trigger content, so focus drops to <body>. Once the removal has rendered, move focus
+  // to the × of the chip now in the removed chip's place (the previous chip if the last one was removed),
+  // or to the combobox when no removable chip is left. Deferred to the next frame because the removal
+  // re-renders after the click handler. Focus is only moved when the removal itself lost it.
   const removeOption = (item: BaseItemData) => {
-    const activeElement = document.activeElement;
-    if (activeElement instanceof HTMLElement && triggerRef.current?.contains(activeElement)) {
-      rememberFocusedElement(activeElement);
-    }
+    const removedIndex = selectedItems.findIndex(selectedItem => selectedItem.value === item.value);
+    const hadFocus = !isFocusLost();
     contextOnOptionRemove?.(item);
+    if (!hadFocus) return;
+    requestAnimationFrame(() => {
+      if (!isFocusLost()) return;
+      const root = triggerRef.current;
+      const target =
+        getNearestTarget(getChipCloseButtons(root), removedIndex) ??
+        root?.querySelector<HTMLElement>('[role="combobox"]');
+      target?.focus();
+    });
   };
 
   useLayoutEffect(() => {
