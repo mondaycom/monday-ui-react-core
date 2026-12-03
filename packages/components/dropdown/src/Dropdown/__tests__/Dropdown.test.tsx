@@ -1,6 +1,6 @@
-import { vi, describe, it, expect } from "vitest";
+import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import React from "react";
-import { render, fireEvent, within } from "@testing-library/react";
+import { render, fireEvent, within, waitFor, screen } from "@testing-library/react";
 import Dropdown from "../Dropdown";
 import { type BaseDropdownProps } from "../Dropdown.types";
 import { type BaseItemData } from "@vibe/base-list";
@@ -1024,7 +1024,7 @@ describe("DropdownNew", () => {
       it.each([
         ["multiline", { multiline: true }],
         ["single line", {}]
-      ])("should move focus to the combobox when a focused chip remove button is activated (%s)", (_, props) => {
+      ])("should move focus to the next chip when a focused chip remove button is activated (%s)", async (_, props) => {
         const { getByRole, queryByRole } = renderDropdown({ multi: true, ...props });
         const listbox = openFocused(getByRole);
         fireEvent.click(listbox.getByText("Option 1"));
@@ -1035,7 +1035,7 @@ describe("DropdownNew", () => {
         fireEvent.click(removeButton);
 
         expect(queryByRole("button", { name: "Remove Option 1" })).not.toBeInTheDocument();
-        expect(document.activeElement).toBe(getByRole("combobox"));
+        await waitFor(() => expect(getByRole("button", { name: "Remove Option 3" })).toHaveFocus());
       });
 
       it("should not move focus into the dropdown when it did not hold focus", () => {
@@ -1092,6 +1092,133 @@ describe("DropdownNew", () => {
         const description = document.getElementById(describedById!.split(" ").pop()!);
         expect(description).toHaveTextContent("Option 1, Option 3");
       });
+    });
+  });
+
+  describe("focus after removing a chip with its × button", () => {
+    const chipOptions = [
+      { label: "Option 1", value: "opt1", index: 0 },
+      { label: "Option 3", value: "opt3", index: 2 },
+      { label: "Option 4", value: "opt4", index: 3 }
+    ];
+
+    // jsdom has no layout, so give the chips container room for every chip (no +N overflow).
+    beforeEach(() => {
+      vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(1000);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    // Focus the chip's × (as Tab does) and activate it; the button unmounts with its chip.
+    function removeChipWithKeyboardFocus(
+      getByRole: (role: string, options: { name: string }) => HTMLElement,
+      label: string
+    ) {
+      const closeButton = getByRole("button", { name: `Remove ${label}` });
+      closeButton.focus();
+      fireEvent.click(closeButton);
+    }
+
+    describe.each([
+      { mode: "default chips", props: {} },
+      { mode: "interactiveChips", props: { interactiveChips: true } },
+      { mode: "multiline", props: { multiline: true } }
+    ])("$mode", ({ props }) => {
+      it("should move focus to the next chip's remove button", async () => {
+        const { getByRole } = renderDropdown({ multi: true, defaultValue: chipOptions, ...props });
+
+        removeChipWithKeyboardFocus(getByRole, "Option 1");
+
+        await waitFor(() => expect(getByRole("button", { name: "Remove Option 3" })).toHaveFocus());
+        expect(document.activeElement).not.toBe(document.body);
+      });
+
+      it("should move focus to the previous chip when the last chip is removed", async () => {
+        const { getByRole, getByText } = renderDropdown({ multi: true, defaultValue: chipOptions, ...props });
+
+        removeChipWithKeyboardFocus(getByRole, "Option 4");
+
+        // With interactiveChips, downshift itself moves its active chip (the chip container) back by one.
+        const previousChipWrapper = getByText("Option 3").closest('[data-vibe="Chips"]')?.parentElement;
+        await waitFor(() => expect(previousChipWrapper?.contains(document.activeElement)).toBe(true));
+        expect(document.activeElement).not.toBe(document.body);
+      });
+
+      it("should move focus to the combobox when the only chip is removed", async () => {
+        const { getByRole } = renderDropdown({ multi: true, defaultValue: [chipOptions[0]], ...props });
+
+        removeChipWithKeyboardFocus(getByRole, "Option 1");
+
+        await waitFor(() => expect(getByRole("combobox")).toHaveFocus());
+      });
+    });
+
+    it("should move focus to the trigger when the only chip of a non-searchable multi dropdown is removed", async () => {
+      const { getByRole } = renderDropdown({ multi: true, searchable: false, defaultValue: [chipOptions[0]] });
+
+      removeChipWithKeyboardFocus(getByRole, "Option 1");
+
+      await waitFor(() => expect(getByRole("combobox")).toHaveFocus());
+    });
+
+    it("should skip non-removable chips that have no remove button", async () => {
+      const { getByRole } = renderDropdown({
+        multi: true,
+        defaultValue: [chipOptions[0], { ...chipOptions[1], removable: false }, chipOptions[2]]
+      });
+
+      removeChipWithKeyboardFocus(getByRole, "Option 1");
+
+      await waitFor(() => expect(getByRole("button", { name: "Remove Option 4" })).toHaveFocus());
+    });
+
+    it("should keep focus inside the overflow dialog when one of its chips is removed", async () => {
+      // Room for one 60px chip only, so the other chips overflow into the +N dialog.
+      vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 60 } as DOMRect);
+      const { getByTestId } = renderDropdown({ multi: true, defaultValue: chipOptions });
+
+      fireEvent.click(getByTestId("dropdown-overflow-counter"));
+      // The trigger keeps aria-hidden copies of the overflowed chips, so the accessible one is in the dialog.
+      // Opening the dialog focuses its first chip's × on the next frame.
+      await waitFor(() => expect(screen.getByRole("button", { name: "Remove Option 1" })).toHaveFocus());
+      const closeButton = screen.getByRole("button", { name: "Remove Option 3" });
+      const dialog = closeButton.closest<HTMLElement>('[data-vibe="Chips"]')?.parentElement as HTMLElement;
+      closeButton.focus();
+      fireEvent.click(closeButton);
+
+      await waitFor(() => expect(within(dialog).getByRole("button", { name: "Remove Option 4" })).toHaveFocus());
+    });
+
+    it("should move focus back to the trigger chips when the overflow dialog's last chip is removed", async () => {
+      vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ width: 60 } as DOMRect);
+      const { getByTestId, queryByTestId } = renderDropdown({ multi: true, defaultValue: chipOptions.slice(0, 2) });
+
+      fireEvent.click(getByTestId("dropdown-overflow-counter"));
+      await waitFor(() => expect(screen.getByRole("button", { name: "Remove Option 1" })).toHaveFocus());
+      fireEvent.click(screen.getByRole("button", { name: "Remove Option 1" }));
+
+      // One chip left, so it is shown in the trigger and the +N dialog goes away.
+      await waitFor(() => expect(screen.getByRole("button", { name: "Remove Option 3" })).toHaveFocus());
+      expect(queryByTestId("dropdown-overflow-counter")).not.toBeInTheDocument();
+    });
+
+    it("should not move focus when the removal did not take focus away", async () => {
+      const { getByRole, queryByRole } = renderDropdown({ multi: true, defaultValue: chipOptions });
+      const outside = document.createElement("button");
+      document.body.appendChild(outside);
+      outside.focus();
+
+      // A pointer click that does not focus the × (e.g. Safari) leaves focus where it was.
+      fireEvent.click(getByRole("button", { name: "Remove Option 1" }));
+
+      await waitFor(() => expect(queryByRole("button", { name: "Remove Option 1" })).not.toBeInTheDocument());
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      expect(outside).toHaveFocus();
+      outside.remove();
     });
   });
 
