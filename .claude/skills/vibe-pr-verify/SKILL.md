@@ -117,6 +117,8 @@ Run the same snippet against it:
 node $SKILL_DIR/scripts/playground.js shot /tmp/vibe-verify/<n>/snippet.jsx local /tmp/vibe-verify/<n>/after.png
 ```
 
+If the run fails with "browser has been closed" right after Storybook starts, Vite is re-optimizing dependencies and reloading the page. Wait about 20 seconds and run it again.
+
 For manual use, open `http://localhost:7008/?path=/story/playground--playground`, then paste the `console` output as in step 6. localStorage is per origin, so prod and local do not interfere.
 
 Compare the before and after output side by side. Also open the changed component's own stories on `http://localhost:7008` and try them with the keyboard (tab order, arrow keys, `Esc`).
