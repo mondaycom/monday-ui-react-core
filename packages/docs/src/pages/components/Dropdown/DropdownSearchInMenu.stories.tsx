@@ -30,7 +30,8 @@ const meta: Meta<typeof Dropdown> = {
   title: "Components/Dropdown/Dropdown search in menu",
   component: Dropdown,
   argTypes: metaSettings.argTypes,
-  decorators: metaSettings.decorators
+  decorators: metaSettings.decorators,
+  globals: { rebrand: "on" }
 };
 
 export default meta;
