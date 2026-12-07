@@ -228,6 +228,7 @@ body.black-app-theme.rebrand-theme {
   --dialog-background-color: var(--primitive-surface-raised);
   --label-background-color: var(--primitive-surface-raised);
   --disabled-background-color: #3f3f3f;
+  --backdrop-color: color-mix(in srgb, var(--primitive-surface-sunken) 70%, transparent);
 
   /* Borders */
   --layout-border-color: #4a4844;
