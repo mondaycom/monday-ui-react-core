@@ -1,6 +1,7 @@
 /**
  * Rebrand overrides (inverted CTA, purple brand, warm surfaces), behind the monolith's design_facelift flag.
- * Not a theme: each block overrides an existing theme when <body> also has `rebrand-theme`.
+ * Not a theme: each block overrides an existing theme when <body> also has `rebrand-theme`, when an element has both
+ * classes, or on a themed section inside a `rebrand-theme` element.
  * Values: mf-topbar/src/styles/themes/facelift.css (73ea854), default blocks + brand purple layer.
  *
  * Structure: each theme block declares its primitives (`--primitive-*`) and the semantic tokens consume
@@ -59,7 +60,11 @@
   --prompt-box-border-radius: var(--border-radius-large);
 }
 
-body.light-app-theme.rebrand-theme {
+body.light-app-theme.rebrand-theme,
+.light-app-theme.rebrand-theme,
+.rebrand-theme .light-app-theme,
+.default-app-theme.rebrand-theme,
+.rebrand-theme .default-app-theme {
   /* Primitives */
   --primitive-brand-purple: #792cdc;
   --primitive-inverted: #242424;
@@ -122,7 +127,9 @@ body.light-app-theme.rebrand-theme {
   --color-highlight_blue-rgb: 243, 242, 240; /* stylelint-disable-line custom-property-pattern */
 }
 
-body.dark-app-theme.rebrand-theme {
+body.dark-app-theme.rebrand-theme,
+.dark-app-theme.rebrand-theme,
+.rebrand-theme .dark-app-theme {
   /* Primitives */
   --primitive-brand-purple: #c48fff;
   --primitive-inverted: #ffffff;
@@ -184,7 +191,9 @@ body.dark-app-theme.rebrand-theme {
   --color-highlight_blue-rgb: 36, 35, 34; /* stylelint-disable-line custom-property-pattern */
 }
 
-body.black-app-theme.rebrand-theme {
+body.black-app-theme.rebrand-theme,
+.black-app-theme.rebrand-theme,
+.rebrand-theme .black-app-theme {
   /* Primitives */
   --primitive-brand-purple: #c48fff;
   --primitive-inverted: #ffffff;
