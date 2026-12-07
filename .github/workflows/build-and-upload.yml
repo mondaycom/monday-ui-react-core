@@ -7,9 +7,6 @@ on:
         description: Whether to skip release-only build artifacts (mocked classnames, metadata) to speed up CI checks.
         type: boolean
         default: false
-    secrets:
-      npm_token:
-        required: true
     outputs:
       has_changes:
         description: Whether there are any changes in the monorepo.
@@ -28,8 +25,6 @@ jobs:
           fetch-depth: 0
       - name: Run Setup
         uses: ./.github/actions/setup
-        with:
-          npm_token: ${{ secrets.npm_token }}
       - id: check-changed-packages
         uses: ./.github/actions/check-changed-packages
       - id: determine-since-flag

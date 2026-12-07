@@ -10,8 +10,6 @@ jobs:
     name: Build
     if: contains(github.event.head_commit.message, '[prerelease]')
     uses: ./.github/workflows/build-and-upload.yml
-    secrets:
-      npm_token: ${{ secrets.npm_token }}
 
   prerelease:
     name: Prerelease
@@ -27,8 +25,6 @@ jobs:
           echo "COMMIT_SHA=${GITHUB_SHA}" >> $GITHUB_ENV
       - name: Run Setup
         uses: ./.github/actions/setup
-        with:
-          npm_token: ${{ secrets.npm_token }}
       - uses: ./.github/actions/git-creds
       - uses: ./.github/actions/download-builds
       - name: Generate new versions

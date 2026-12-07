@@ -38,8 +38,6 @@ jobs:
           fetch-depth: 0
       - name: Run Setup
         uses: ./.github/actions/setup
-        with:
-          npm_token: ${{ secrets.npm_token }}
       - uses: ./.github/actions/git-creds
       - name: Build
         run: yarn build
