@@ -16,9 +16,10 @@ Therefore, the text should be readable and help the user understand what’s imp
 
 ## Fonts
 
-We are using two fonts for our UI hierarchy: Poppins and Figtree.
-We are using Poppins font for our main titles (heading), and Figtree for text, labels and paragraphs.
-We don't import the font within our CSS in order to give full control of the fonts which you wish to bring to your client, the following code snippet is what we recommend in order to include our recommended fonts.
+We use two font roles for our UI hierarchy: a title font and a body font.
+Titles (headings) use Poppins in the stock theme, and **monday Saans** when Rebrand is on.
+Body text, labels, and paragraphs use Figtree in both.
+We don't import fonts within our CSS so you control what your client loads. For the stock theme, include:
 
 ```html
 <link
@@ -27,7 +28,7 @@ We don't import the font within our CSS in order to give full control of the fon
 />
 ```
 
-More ever this is how we are building our css variable for our main font families
+These are the CSS variables for the main font families (stock). Rebrand overrides `--title-font-family` to monday Saans.
 
 ```css
 --font-family: Figtree, Roboto, Noto Sans Hebrew, Noto Kufi Arabic, Noto Sans JP, sans-serif;

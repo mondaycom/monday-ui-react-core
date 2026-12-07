@@ -13,6 +13,51 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700" rel="stylesheet" />
 <link href="https://fonts.cdnfonts.com/css/sofia-pro" rel="stylesheet" />
 <script src="https://use.fontawesome.com/660238b999.js"></script>
+<!-- monday Saans (rebrand title font). Same files the product loads; unused until --title-font-family references them. -->
+<style>
+  @font-face {
+    font-family: "monday Saans";
+    src: url("https://cdn.monday.com/fonts/mondaySaans-Light_2708b82807b8bbd79aa51f1a92176dc4.woff2") format("woff2");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "monday Saans";
+    src: url("https://cdn.monday.com/fonts/mondaySaans-Regular_54adfa85662591e2a9e307582498ff49.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "monday Saans";
+    src: url("https://cdn.monday.com/fonts/mondaySaans-Medium_3480bc9368be7569285647e6d70c41f4.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "monday Saans";
+    src: url("https://cdn.monday.com/fonts/mondaySaans-SemiBold_0eae5291e553db38f7f84bd9dec0e367.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "monday Saans";
+    src: url("https://cdn.monday.com/fonts/mondaySaans-Bold_fd2832cf4900056840ada945ac5209ba.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "monday Saans";
+    src: url("https://cdn.monday.com/fonts/mondaySaans-Heavy_bce495c107c295521b69eb37e262efdc.woff2") format("woff2");
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+  }
+</style>
 <style>
   body {
     font-family: "Figtree", sans-serif;
@@ -30,9 +75,42 @@
   .black-app-theme {
     background-color: var(--sb-primary-background-color);
   }
-  /* The rebrand overrides repaint the page background, so don't let the storybook colour mask it */
+  /*
+   * Rebrand: docs chrome (--sb-*) is a parallel palette. Map it onto the active vibe tokens so
+   * Storybook titles, surfaces, and radii match components (e.g. Modal titles → monday Saans).
+   */
   body.rebrand-theme {
     background-color: var(--primary-background-color);
+    font-synthesis: none;
+
+    --sb-title-font-family: var(--title-font-family);
+    --sb-font-family: var(--font-family);
+
+    --sb-link-color: var(--link-color);
+    --sb-primary-background-color: var(--primary-background-color);
+    --sb-primary-text-color: var(--primary-text-color);
+    --sb-ui-border-color: var(--ui-border-color);
+    --sb-text-color-on-primary: var(--text-color-on-primary);
+    --sb-positive-color: var(--positive-color);
+    --sb-negative-color: var(--negative-color);
+    --sb-layout-border-color: var(--layout-border-color);
+    --sb-secondary-background-color: var(--secondary-background-color);
+    --sb-primary-hover-color: var(--primary-hover-color);
+    --sb-secondary-text-color: var(--secondary-text-color);
+    --sb-primary-color: var(--primary-color);
+    --sb-primary-selected-color: var(--primary-selected-color);
+    --sb-icon-color: var(--icon-color);
+    --sb-inverted-color-background: var(--inverted-color-background);
+    --sb-disabled-background-color: var(--disabled-background-color);
+    --sb-primary-background-hover-color: var(--primary-background-hover-color);
+    --sb-dark-background-color: var(--dark-background-color);
+    --sb-brand-color: var(--brand-color);
+    --sb-allgrey-background-color: var(--allgrey-background-color);
+
+    --sb-border-radius-extra-small: var(--border-radius-xsmall);
+    --sb-border-radius-small: var(--border-radius-small);
+    --sb-border-radius-medium: var(--border-radius-medium);
+    --sb-border-radius-big: var(--border-radius-xlarge);
   }
   .sbdocs.sbdocs-wrapper,
   .sbdocs.sbdocs-content {
