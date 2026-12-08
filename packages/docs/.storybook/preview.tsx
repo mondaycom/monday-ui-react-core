@@ -27,7 +27,6 @@ import {
 import CanvasWrapper from "../src/layout/canvas-wrapper/CanvasWrapper";
 import withGlobalStyle from "../src/decorators/withGlobalStyle/withGlobalStyle";
 import withRebrandTheme from "../src/decorators/withRebrandTheme/withRebrandTheme";
-import RebrandThemeSync from "../src/decorators/withRebrandTheme/RebrandThemeSync";
 import { PropsTable } from "../src/layout/props-table/props-table";
 import { RelatedComponentsDecorator } from "../src/layout/related-components/related-components-decorator";
 import "@vibe/style/dist/index.min.css";
@@ -73,7 +72,6 @@ const preview: Preview = {
 
         return (
           <>
-            <RebrandThemeSync />
             {isWelcomePage && <Vibe4Banner />}
             {isWelcomePage && <FloatingObjects />}
             <DocsContainer context={context}>
