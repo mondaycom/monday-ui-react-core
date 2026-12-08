@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [4.3.0](https://github.com/mondaycom/vibe/compare/@vibe/style@4.2.1...@vibe/style@4.3.0) (2026-12-08)
+
+
+### Features
+
+* **style:** apply rebrand tokens to themed sections ([#3618](https://github.com/mondaycom/vibe/issues/3618)) ([740f35a](https://github.com/mondaycom/vibe/commit/740f35a9737da732bbc307e49d8d40f7828e6fd9))
+
+
+
+
+
 ## [4.2.1](https://github.com/mondaycom/vibe/compare/@vibe/style@4.2.0...@vibe/style@4.2.1) (2026-12-07)
 
 
