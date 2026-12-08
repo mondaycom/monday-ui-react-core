@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.0.27](https://github.com/mondaycom/vibe/compare/@vibe/typography@4.0.26...@vibe/typography@4.0.27) (2026-12-08)
+
+**Note:** Version bump only for package @vibe/typography
+
+
+
+
+
 ## [4.0.26](https://github.com/mondaycom/vibe/compare/@vibe/typography@4.0.25...@vibe/typography@4.0.26) (2026-12-08)
 
 **Note:** Version bump only for package @vibe/typography
